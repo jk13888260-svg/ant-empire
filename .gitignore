@@ -1,0 +1,24 @@
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# Mac 元数据
+._*
+
+# 调试与工具脚本（不发布到 Pages）
+_debug/
+tools/
+
+# 旧版本备份（保留磁盘但不上传）
+*.legacy.js
+
+# Sprite 资产（M1-P5.6 已回退，ASSETS = {} 不读这些 PNG，可选保留磁盘）
+assets/
+
+# Claude Code 工作目录
+.claude/
+
+# 编辑器
+.vscode/
+.idea/
+*.swp

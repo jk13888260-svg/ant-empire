@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>蚂蚁帝国 · 30 关环形生存</title>
+  <meta name="description" content="HTML5 蚂蚁主题环形生存游戏，30 关递进 + 9 种敌人 + 3 个 Boss 战。" />
+  <meta property="og:title" content="蚂蚁帝国 · 30 关环形生存" />
+  <meta property="og:description" content="守护蚁巢，对抗一波又一波蚂蚁入侵者，从前院巡逻到蚁神 Boss 战。" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐜</text></svg>" />
+  <link rel="stylesheet" href="style.css?v=m1p38" />
+</head>
+<body>
+  <div id="app">
+    <!-- 顶部 HUD -->
+    <header id="hud-top">
+      <div id="level-name">第 1 关</div>
+      <div class="hud-spacer"></div>
+      <button id="btn-autoplay" title="自动测试" style="display:none">▶▶</button>
+      <button id="btn-replay" title="重玩">⟳</button>
+      <button id="btn-settings" title="设置">⚙</button>
+    </header>
+
+    <!-- 主画布 -->
+    <canvas id="game"></canvas>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden"></div>
+
+    <!-- 弹窗：通关 -->
+    <div id="dialog-win" class="dialog hidden">
+      <div class="dialog-content">
+        <div class="dialog-title" id="win-title">关卡完成！</div>
+        <div class="dialog-sub" id="win-level">第 1 关</div>
+        <div class="dialog-emoji">🎉</div>
+        <button class="dialog-btn" id="btn-next">下一关</button>
+      </div>
+    </div>
+
+    <!-- 弹窗：失败 -->
+    <div id="dialog-fail" class="dialog hidden">
+      <div class="dialog-content">
+        <div class="dialog-title">蚁巢沦陷</div>
+        <div class="dialog-emoji">🐜</div>
+        <div class="dialog-desc">整理所有车辆可获得一次免费复活</div>
+        <button class="dialog-btn primary" id="btn-revive" style="display:none">复活（免费）</button>
+        <button class="dialog-btn" id="btn-restart">重新开始</button>
+      </div>
+    </div>
+
+    <!-- 弹窗：障碍说明 -->
+    <div id="dialog-intro" class="dialog hidden">
+      <div class="dialog-content">
+        <div class="dialog-title" id="intro-title"></div>
+        <div class="dialog-emoji" id="intro-icon"></div>
+        <div class="dialog-desc" id="intro-desc"></div>
+        <button class="dialog-btn primary" id="btn-intro-ok">好的</button>
+      </div>
+    </div>
+
+    <!-- 弹窗：设置 -->
+    <div id="dialog-settings" class="dialog hidden">
+      <div class="dialog-content">
+        <div class="dialog-title">设置</div>
+        <div class="settings-row">
+          <span>音效</span>
+          <label class="switch"><input type="checkbox" id="set-sound" checked /><span class="slider"></span></label>
+        </div>
+        <div class="settings-row">
+          <span>震动</span>
+          <label class="switch"><input type="checkbox" id="set-vibrate" checked /><span class="slider"></span></label>
+        </div>
+        <div class="settings-link"><a href="#" id="link-privacy">隐私政策</a></div>
+        <div class="settings-link"><a href="#" id="link-tos">服务协议</a></div>
+        <div class="settings-link"><a href="#" id="link-help">帮助中心</a></div>
+        <div class="settings-row">
+          <span style="color:#ff8a8a">重置通关进度</span>
+          <button id="btn-reset-progress" class="reset-btn">清空</button>
+        </div>
+        <div class="settings-meta">
+          <div>版本 v1.0.0</div>
+          <div id="set-luid">LUID: --</div>
+        </div>
+        <button class="dialog-btn" id="btn-settings-close">关闭</button>
+      </div>
+    </div>
+
+    <!-- 道具提示 toast -->
+    <div id="prop-tip" class="hidden"></div>
+
+    <!-- 升级选牌：底部非阻断面板 -->
+    <div id="dialog-levelup" class="dialog hidden">
+      <div class="dialog-content levelup-content">
+        <div class="dialog-sub" style="margin:0 0 4px;font-size:12px;opacity:0.6;">✦ 升级 · 选择强化（10秒自动）</div>
+        <div id="levelup-cards"></div>
+      </div>
+    </div>
+
+    <!-- 弹窗：AutoPlay 配置 -->
+    <div id="dialog-autoplay-config" class="dialog hidden">
+      <div class="dialog-content">
+        <div class="dialog-title">自动测试配置</div>
+        <div style="text-align: left; margin: 16px 0;">
+          <label style="display:block; margin: 10px 0; font-size: 14px;">
+            起始关卡: <input type="number" id="ap-start" min="1" value="1" style="width: 70px; margin-left: 8px; padding: 4px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: #fff;">
+          </label>
+          <label style="display:block; margin: 10px 0; font-size: 14px;">
+            结束关卡: <input type="number" id="ap-end" min="1" value="11" style="width: 70px; margin-left: 8px; padding: 4px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: #fff;">
+          </label>
+          <label style="display:block; margin: 10px 0; font-size: 14px;">
+            每关次数: <input type="number" id="ap-runs" min="1" max="5" value="1" style="width: 70px; margin-left: 8px; padding: 4px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: #fff;">
+          </label>
+        </div>
+        <button class="dialog-btn primary" id="btn-ap-config-go">开始</button>
+        <button class="dialog-btn" id="btn-ap-config-cancel">取消</button>
+      </div>
+    </div>
+
+    <!-- 弹窗：AutoPlay 进度 + 报告 -->
+    <div id="dialog-autoplay-report" class="dialog hidden">
+      <div class="dialog-content" style="min-width: 340px; max-width: 95%;">
+        <div class="dialog-title" id="autoplay-title">自动测试报告</div>
+        <div class="dialog-sub" id="autoplay-sub">运行中...</div>
+        <div id="autoplay-table-wrap" style="max-height: 50vh; overflow-y: auto; margin: 12px 0; text-align: left;"></div>
+        <div id="autoplay-summary" style="font-size: 13px; opacity: 0.8; margin-bottom: 8px;"></div>
+        <button class="dialog-btn primary" id="btn-autoplay-copy">复制报告</button>
+        <button class="dialog-btn" id="btn-autoplay-close">关闭</button>
+        <button class="dialog-btn" id="btn-autoplay-stop" style="background: rgba(255,90,95,0.4);">停止</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="levels.js?v=m1p38"></script>
+  <script src="game.js?v=m1p38"></script>
+</body>
+</html>
