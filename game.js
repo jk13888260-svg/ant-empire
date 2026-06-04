@@ -1378,6 +1378,7 @@ function onPointerMove(e) {
 }
 
 function onPointerUp(e) {
+  if (!state.stick.active) return; // 摇杆未激活时让事件自然冒泡，避免吃掉升级卡 click
   state.stick.active = false;
   state.stick.dx = 0;
   state.stick.dy = 0;
